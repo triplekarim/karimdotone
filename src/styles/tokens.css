@@ -45,8 +45,8 @@
   --r-pill: 999px;
 
   /* ---------- type ---------- */
-  --font-display: "Montserrat Variable", "Inter Variable", system-ui, sans-serif;
-  --font-body: "Inter Variable", "Inter", "Roboto", system-ui, sans-serif;
+  --font-display: "Public Sans Variable", system-ui, sans-serif;
+  --font-body: "Public Sans Variable", system-ui, sans-serif;
   --font-mono: ui-monospace, "JetBrains Mono", "SFMono-Regular", Menlo, monospace;
 
   /* ---------- layout ---------- */

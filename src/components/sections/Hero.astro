@@ -26,7 +26,8 @@ import Icon from "../ui/Icon.astro";
   </div>
 
   <a href="#about" class="scroll-hint" aria-label="Scroll to about">
-    <span></span>
+    <span class="scroll-label">Scroll</span>
+    <span class="scroll-track" aria-hidden="true"><span class="scroll-light"></span></span>
   </a>
 </section>
 
@@ -40,6 +41,12 @@ import Icon from "../ui/Icon.astro";
     if (!hero || hero.dataset.heroInit) return;
     hero.dataset.heroInit = "1";
     const go = () => hero.classList.add("is-ready");
+    const onScroll = () => hero.classList.toggle("is-scrolled", window.scrollY > 40);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    document.addEventListener("astro:before-swap", () => window.removeEventListener("scroll", onScroll), {
+      once: true,
+    });
+    onScroll();
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return go();
 
     const fallback = setTimeout(go, FALLBACK_MS);
@@ -71,13 +78,13 @@ import Icon from "../ui/Icon.astro";
   /* everything waits (paused at its first frame) until .is-ready */
   .hero:not(.is-ready) .hero-copy :global(*),
   .hero:not(.is-ready) .scroll-hint,
-  .hero:not(.is-ready) .scroll-hint span {
+  .hero:not(.is-ready) .scroll-hint .scroll-light {
     animation-play-state: paused;
   }
 
   :global(.no-js) .hero:not(.is-ready) .hero-copy :global(*),
   :global(.no-js) .hero:not(.is-ready) .scroll-hint,
-  :global(.no-js) .hero:not(.is-ready) .scroll-hint span {
+  :global(.no-js) .hero:not(.is-ready) .scroll-hint .scroll-light {
     animation-play-state: running;
   }
 
@@ -146,31 +153,67 @@ import Icon from "../ui/Icon.astro";
   .scroll-hint {
     position: absolute;
     left: 50%;
-    bottom: 2rem;
+    bottom: clamp(1rem, 2.5vh, 1.75rem);
     translate: -50% 0;
     display: flex;
-    justify-content: center;
-    width: 1.75rem;
-    height: 2.8rem;
-    padding-top: 0.55rem;
-    border-radius: var(--r-pill);
-    background: rgba(255, 255, 255, 0.1);
-    backdrop-filter: var(--glass-blur);
-    -webkit-backdrop-filter: var(--glass-blur);
+    flex-direction: column;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0.5rem 1rem;
+    color: var(--text);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    opacity: 0.75;
     animation: fade-up 1s var(--ease-out) 1s backwards;
-    transition: background var(--dur-fast);
+    transition: opacity var(--dur-fast);
   }
 
-  .scroll-hint:hover {
-    background: rgba(255, 255, 255, 0.16);
+  .scroll-hint:hover,
+  .scroll-hint:focus-visible {
+    opacity: 1;
   }
 
-  .scroll-hint span {
-    width: 0.25rem;
-    height: 0.55rem;
+  .scroll-label {
+    padding-left: 0.32em; /* balance the trailing letter-spacing */
+  }
+
+  /* thin rail with a violet light running down it */
+  .scroll-track {
+    position: relative;
+    width: 2px;
+    height: 3.25rem;
     border-radius: var(--r-pill);
-    background: var(--accent-300);
-    animation: scroll-dot 1.8s var(--ease-out) infinite;
+    background: linear-gradient(180deg, rgba(196, 181, 253, 0.28), rgba(196, 181, 253, 0));
+    overflow: hidden;
+    filter: drop-shadow(0 0 6px rgba(139, 92, 246, 0.9));
+  }
+
+  .scroll-light {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 55%;
+    border-radius: inherit;
+    background: linear-gradient(180deg, rgba(196, 181, 253, 0), var(--accent-300) 85%, #fff);
+    animation: scroll-light 2.2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  }
+
+  @keyframes scroll-light {
+    0% {
+      transform: translateY(-100%);
+    }
+    75%,
+    100% {
+      transform: translateY(190%);
+    }
+  }
+
+  /* hide once the visitor has started scrolling */
+  .hero.is-scrolled .scroll-hint {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s;
   }
 
   @keyframes fade-up {
@@ -186,24 +229,9 @@ import Icon from "../ui/Icon.astro";
     }
   }
 
-  @keyframes scroll-dot {
-    0% {
-      transform: translateY(0);
-      opacity: 1;
-    }
-    70% {
-      transform: translateY(0.8rem);
-      opacity: 0;
-    }
-    100% {
-      transform: translateY(0);
-      opacity: 0;
-    }
-  }
-
   @media (max-width: 52rem) {
-    .scroll-hint {
-      display: none;
+    .scroll-track {
+      height: 2.5rem;
     }
   }
 
@@ -213,8 +241,12 @@ import Icon from "../ui/Icon.astro";
     .hero-cta,
     .hero-art,
     .scroll-hint,
-    .scroll-hint span {
+    .scroll-light {
       animation: none;
+    }
+
+    .scroll-light {
+      transform: translateY(45%);
     }
   }
 </style>
